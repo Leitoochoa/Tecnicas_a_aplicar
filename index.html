@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6c4ce3">
+  <title>La aventura de las metodologías educativas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="floating-shapes" aria-hidden="true"><span>⭐</span><span>🧩</span><span>🎈</span><span>🌈</span></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Inicio"><span class="brand-icon">🎒</span><span>Aprende<span class="brand-accent">Aventurando</span></span></a>
+    <div class="top-stats"><span>⭐ <b id="totalStars">0</b> estrellas</span><span>🏆 <b id="completedCount">0</b>/7 misiones</span></div>
+  </header>
+
+  <main class="container">
+    <section id="homeScreen" class="screen active">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">UN VIAJE POR EDUCACIÓN INICIAL</span>
+          <h1>La aventura de las<br><span>metodologías educativas</span></h1>
+          <p>¡Conviertan a su equipo en exploradores del aprendizaje! Superen retos, descubran técnicas docentes y reúnan estrellas para completar la aventura.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="startBtn">🚀 ¡Comenzar aventura!</button>
+            <button class="btn btn-ghost" id="howBtn">¿Cómo se juega?</button>
+          </div>
+          <div class="hero-note">👥 Ideal para jugar en equipos · 🎯 7 misiones · ⭐ Puntaje acumulativo</div>
+        </div>
+        <div class="hero-art" aria-label="Ilustración de mochila y materiales educativos">
+          <div class="sun"></div><div class="rainbow">🌈</div>
+          <div class="big-backpack">🎒</div>
+          <div class="art-card art-one">🧸<small>Jugar</small></div>
+          <div class="art-card art-two">🔍<small>Explorar</small></div>
+          <div class="art-card art-three">🖍️<small>Crear</small></div>
+          <div class="sparkle s1">✦</div><div class="sparkle s2">✧</div>
+        </div>
+      </div>
+      <div class="team-panel">
+        <div><span class="section-kicker">ANTES DE EMPEZAR</span><h2> Formen sus equipos</h2><p>Escriban los nombres de los equipos para llevar el puntaje.</p></div>
+        <div class="team-form">
+          <input id="teamOne" maxlength="22" value="Equipo Arcoíris" aria-label="Nombre del equipo 1">
+          <input id="teamTwo" maxlength="22" value="Equipo Explorador" aria-label="Nombre del equipo 2">
+          <button class="btn btn-secondary" id="saveTeamsBtn">Guardar equipos</button>
+        </div>
+      </div>
+      <div class="how-panel hidden" id="howPanel"><button class="close-small" id="closeHow">✕</button><h3>¿Cómo se juega?</h3><ol><li>Divídanse en dos equipos y elijan quién comienza.</li><li>Seleccionen una misión del mapa.</li><li>Lean el reto en voz alta y conversen antes de responder.</li><li>Cada respuesta correcta suma estrellas al equipo activo.</li><li>Completen las siete misiones y revisen el resultado final.</li></ol><p><b>Consejo:</b> roten los turnos para que todos participen.</p></div>
+    </section>
+
+    <section id="mapScreen" class="screen">
+      <div class="page-heading"><div><span class="eyebrow">MAPA DE EXPLORACIÓN</span><h1>Elijan su próxima misión 🗺️</h1><p>Completen los siete desafíos para convertirse en expertos del aprendizaje.</p></div><button class="btn btn-ghost" id="backHomeBtn">← Inicio</button></div>
+      <div class="score-strip" id="scoreStrip"></div>
+      <div class="mission-map" id="missionMap"></div>
+      <div class="map-footer"><span>💡 ¡Lean las explicaciones después de cada reto!</span><span id="mapProgress">0 de 7 misiones completadas</span></div>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="game-top"><button class="btn btn-ghost" id="backMapBtn">← Mapa</button><div class="mission-progress"><span id="missionLabel">MISIÓN 1</span><div class="progress-track"><div id="progressFill"></div></div></div><div class="turn-pill" id="turnPill">Turno: Equipo Arcoíris</div></div>
+      <article class="challenge-card">
+        <div class="challenge-visual" id="challengeVisual">🧭</div>
+        <div class="challenge-content">
+          <span class="eyebrow" id="challengeCategory">CONCEPTOS CLAVE</span>
+          <h1 id="challengeTitle">Descubre los conceptos</h1>
+          <p class="challenge-intro" id="challengeIntro"></p>
+          <div class="question-box">
+            <span class="question-number" id="questionNumber">RETO 1</span>
+            <h2 id="questionText"></h2>
+            <div id="answerArea" class="answer-area"></div>
+          </div>
+          <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+          <div class="challenge-actions"><span id="questionScore">⭐ 10 puntos por respuesta correcta</span><button class="btn btn-primary" id="checkBtn" disabled>Comprobar respuesta</button><button class="btn btn-secondary hidden" id="nextBtn">Siguiente reto →</button></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="finalScreen" class="screen">
+      <div class="final-card">
+        <div class="confetti-icon">🎉🏆🎉</div><span class="eyebrow">¡AVENTURA COMPLETADA!</span>
+        <h1>¡Misión cumplida,<br><span>exploradores!</span></h1>
+        <p>Han recorrido las siete misiones y demostrado cuánto saben sobre metodologías y técnicas para Educación Inicial.</p>
+        <div id="finalScores" class="final-scores"></div>
+        <div class="final-message" id="finalMessage"></div>
+        <button class="btn btn-primary" id="restartBtn">🔄 Jugar nuevamente</button>
+        <button class="btn btn-ghost" id="finalMapBtn">Ver mapa de misiones</button>
+      </div>
+    </section>
+  </main>
+  <footer>Hecho para aprender jugando · Metodologías de aprendizaje y recursos didácticos</footer>
+  <script src="script.js"></script>
+</body>
+</html>
