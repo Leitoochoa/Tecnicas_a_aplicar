@@ -37,6 +37,47 @@ const missions = [
  ]}
 ];
 
+
+// Música alegre generada con Web Audio API: no necesita descargar archivos.
+let audioCtx = null, musicTimer = null, musicStep = 0, musicOn = false;
+const melody = [659.25, 783.99, 880.00, 783.99, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 1046.50];
+function tone(freq, duration = 0.22, volume = 0.035, wave = 'sine', delay = 0) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = wave; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+  gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+  gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + delay + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + duration + 0.03);
+}
+function musicBeat() {
+  if (!audioCtx || !musicOn) return;
+  const note = melody[musicStep % melody.length];
+  tone(note, 0.28, 0.018, 'triangle');
+  if (musicStep % 4 === 0) tone([261.63, 196.00, 220.00, 174.61][Math.floor(musicStep / 4) % 4], 0.48, 0.012, 'sine');
+  musicStep++;
+}
+async function startMusic() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) { $('musicBtn').textContent = '🔇 Audio no disponible'; return; }
+  if (!audioCtx) audioCtx = new AudioContextClass();
+  if (audioCtx.state === 'suspended') await audioCtx.resume();
+  if (musicOn) return;
+  musicOn = true; musicBeat(); musicTimer = window.setInterval(musicBeat, 360);
+  $('musicBtn').textContent = '🎵 Música encendida'; $('musicBtn').setAttribute('aria-pressed', 'true');
+}
+function stopMusic() {
+  musicOn = false; if (musicTimer) window.clearInterval(musicTimer); musicTimer = null;
+  $('musicBtn').textContent = '🔇 Música apagada'; $('musicBtn').setAttribute('aria-pressed', 'false');
+}
+function toggleMusic() { if (musicOn) stopMusic(); else startMusic(); }
+function answerSound(correct) {
+  if (!audioCtx || !musicOn) return;
+  if (correct) { tone(783.99, 0.16, 0.045, 'sine'); tone(987.77, 0.24, 0.04, 'sine', 0.13); }
+  else { tone(293.66, 0.22, 0.025, 'triangle'); }
+}
+
 let teams = ["Equipo Arcoíris","Equipo Explorador"];
 let scores = [0,0], activeTeam = 0, completed = new Set(), currentMission = 0, questionIndex = 0, selected = null, answered = false;
 const $ = id => document.getElementById(id);
@@ -47,10 +88,10 @@ function renderMap(){const strip=$('scoreStrip');strip.innerHTML=teams.map((t,i)
 function startMission(i){currentMission=i;questionIndex=0;selected=null;answered=false;showScreen('gameScreen');renderQuestion();}
 function renderQuestion(){const m=missions[currentMission],q=m.questions[questionIndex];$('challengeVisual').textContent=m.emoji;$('challengeCategory').textContent=m.category.toUpperCase();$('challengeTitle').textContent=m.title;$('challengeIntro').textContent=m.intro;$('missionLabel').textContent=`MISIÓN ${currentMission+1} DE 7`;$('progressFill').style.width=`${(questionIndex/m.questions.length)*100}%`;$('turnPill').textContent=`Turno: ${teams[activeTeam]}`;$('questionNumber').textContent=`RETO ${questionIndex+1} DE ${m.questions.length}`;$('questionText').textContent=q.q;$('answerArea').innerHTML=q.opts.map((o,i)=>`<button class="answer-option" data-answer="${i}"><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${o}</span></button>`).join('');document.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>selectAnswer(Number(b.dataset.answer))));$('feedback').className='feedback hidden';$('feedback').textContent='';$('checkBtn').classList.remove('hidden');$('checkBtn').disabled=true;$('nextBtn').classList.add('hidden');$('checkBtn').textContent='Comprobar respuesta';selected=null;answered=false;}
 function selectAnswer(i){if(answered)return;selected=i;document.querySelectorAll('[data-answer]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.answer)===i));$('checkBtn').disabled=false;}
-function checkAnswer(){if(selected===null||answered)return;answered=true;const q=missions[currentMission].questions[questionIndex],good=selected===q.a;document.querySelectorAll('[data-answer]').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});const fb=$('feedback');fb.className=`feedback ${good?'good':'bad'}`;fb.innerHTML=`${good?'⭐ ¡Muy bien! +10 puntos para '+escapeHtml(teams[activeTeam]):'💡 ¡Buen intento! La respuesta correcta está marcada.'}<br>${q.why}`;if(good){scores[activeTeam]+=10;updateStats();} $('checkBtn').classList.add('hidden');$('nextBtn').classList.remove('hidden');$('nextBtn').textContent=questionIndex===missions[currentMission].questions.length-1?'Terminar misión ✓':'Siguiente reto →';}
+function checkAnswer(){if(selected===null||answered)return;answered=true;const q=missions[currentMission].questions[questionIndex],good=selected===q.a;document.querySelectorAll('[data-answer]').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});const fb=$('feedback');fb.className=`feedback ${good?'good':'bad'}`;fb.innerHTML=`${good?'⭐ ¡Muy bien! +10 puntos para '+escapeHtml(teams[activeTeam]):'💡 ¡Buen intento! La respuesta correcta está marcada.'}<br>${q.why}`;answerSound(good);if(good){scores[activeTeam]+=10;updateStats();} $('checkBtn').classList.add('hidden');$('nextBtn').classList.remove('hidden');$('nextBtn').textContent=questionIndex===missions[currentMission].questions.length-1?'Terminar misión ✓':'Siguiente reto →';}
 function nextQuestion(){if(questionIndex<missions[currentMission].questions.length-1){questionIndex++;renderQuestion();}else{completed.add(currentMission);activeTeam=1-activeTeam;updateStats();if(completed.size===7){renderFinal();showScreen('finalScreen');}else{renderMap();showScreen('mapScreen');}}}
 function renderFinal(){const sorted=scores[0]===scores[1]?'¡Empate! Los dos equipos son campeones.':`${escapeHtml(teams[scores[0]>scores[1]?0:1])} obtiene la mayor puntuación. ¡Felicitaciones!`;$('finalScores').innerHTML=teams.map((t,i)=>`<div class="final-score"><span>${escapeHtml(t)}</span><strong>⭐ ${scores[i]}</strong><span>puntos acumulados</span></div>`).join('');$('finalMessage').textContent=sorted;}
 function restart(){scores=[0,0];activeTeam=0;completed=new Set();renderMap();showScreen('mapScreen');}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('startBtn').addEventListener('click',()=>{saveTeams();renderMap();showScreen('mapScreen');});$('saveTeamsBtn').addEventListener('click',saveTeams);$('howBtn').addEventListener('click',()=>$('howPanel').classList.toggle('hidden'));$('closeHow').addEventListener('click',()=>$('howPanel').classList.add('hidden'));$('backHomeBtn').addEventListener('click',()=>showScreen('homeScreen'));$('backMapBtn').addEventListener('click',()=>{renderMap();showScreen('mapScreen');});$('checkBtn').addEventListener('click',checkAnswer);$('nextBtn').addEventListener('click',nextQuestion);$('restartBtn').addEventListener('click',restart);$('finalMapBtn').addEventListener('click',()=>{renderMap();showScreen('mapScreen');});
+$('musicBtn').addEventListener('click',toggleMusic);$('startBtn').addEventListener('click',()=>{startMusic();saveTeams();renderMap();showScreen('mapScreen');});$('saveTeamsBtn').addEventListener('click',saveTeams);$('howBtn').addEventListener('click',()=>$('howPanel').classList.toggle('hidden'));$('closeHow').addEventListener('click',()=>$('howPanel').classList.add('hidden'));$('backHomeBtn').addEventListener('click',()=>showScreen('homeScreen'));$('backMapBtn').addEventListener('click',()=>{renderMap();showScreen('mapScreen');});$('checkBtn').addEventListener('click',checkAnswer);$('nextBtn').addEventListener('click',nextQuestion);$('restartBtn').addEventListener('click',restart);$('finalMapBtn').addEventListener('click',()=>{renderMap();showScreen('mapScreen');});
 updateStats();

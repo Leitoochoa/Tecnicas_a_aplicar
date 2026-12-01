@@ -37,4 +37,3 @@ No necesita servidor ni instalación. Funciona en el navegador y se puede abrir 
 
 ## Nota pedagógica
 Las preguntas son de práctica y repaso, no constituyen una evaluación estandarizada. El docente puede adaptar ejemplos, lenguaje y puntajes al grupo.
-Actualización del proyecto educativo.
